@@ -1,10 +1,40 @@
-version: '3'
 services:
+
+  postgres:
+    image: postgres:14-alpine
+    container_name: web-content-postgres
+    restart: unless-stopped
+
+    ports:
+      - "5466:5432"
+
+    environment:
+      POSTGRES_PASSWORD: 1234
+      POSTGRES_USER: postgres
+      POSTGRES_DB: web_content_management_db
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+
   web-content-api:
     container_name: web-content-management-api
-    build: .
+
+    build:
+      context: .
+      dockerfile: Dockerfile
+
     ports:
       - "30033:30033"
+
     restart: always
+
+    depends_on:
+      - postgres
+
     volumes:
-      - /opt/projects/teach/upload/images:/opt/projects/teach/upload/images
+      - ./upload/images:/opt/projects/teach/upload/images
+
+
+volumes:
+  postgres_data:

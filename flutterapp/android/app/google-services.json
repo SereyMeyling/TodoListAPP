@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "426393156116",
+    "project_id": "coolappflutter",
+    "storage_bucket": "coolappflutter.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:426393156116:android:589e4a9a1686b83f0d8501",
+        "android_client_info": {
+          "package_name": "com.example.coolapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBcmN5azGfznquM5RPy7Ng2XTZrrPv3UL8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

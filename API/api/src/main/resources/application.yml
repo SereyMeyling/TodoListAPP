@@ -1,10 +1,9 @@
 spring:
   datasource:
     driver-class-name: org.postgresql.Driver
-    url: jdbc:postgresql://localhost:5432/web_content_management_db
+    url: jdbc:postgresql://postgres:5432/web_content_management_db
     username: postgres
     password: 1234
-
   jpa:
     properties:
       hibernate:
@@ -37,7 +36,6 @@ spring:
       path: /image/**
 
 server:
-#  add this to connect to phone
   address: 0.0.0.0
   port: 30033
 

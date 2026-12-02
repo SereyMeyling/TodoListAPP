@@ -36,7 +36,6 @@ public class ProductController {
 
     private final ProductCategoryRepository productCategoryRepository;
     private final ProductRepository productRepository;
-    private MessageRes messageRes;
 
     @Operation(summary = "List product categories")
     @ApiResponses({
@@ -47,7 +46,7 @@ public class ProductController {
     public ResponseEntity<Object> getAll(@RequestBody BasePostReq req) {
         try {
             List<ProductCategory> brands = productCategoryRepository.findAll();
-            messageRes = new MessageRes();
+            MessageRes messageRes = new MessageRes();
             messageRes.setSuccess(brands);
             return new ResponseEntity<>(messageRes, HttpStatus.OK);
         } catch (Throwable e) {
@@ -65,7 +64,7 @@ public class ProductController {
     public ResponseEntity<Object> getById(@RequestBody BasePostReq req, @PathVariable("id") int id) {
         try {
             ProductCategory object = productCategoryRepository.findById(id).orElse(null);
-            messageRes = new MessageRes();
+            MessageRes messageRes = new MessageRes();
             messageRes.setSuccess(object);
             return new ResponseEntity<>(messageRes, HttpStatus.OK);
         } catch (Throwable e) {
@@ -83,7 +82,7 @@ public class ProductController {
     public ResponseEntity<Object> create(@RequestBody ProductCategory req) {
         try {
             productCategoryRepository.save(req);
-            messageRes = new MessageRes();
+            MessageRes messageRes = new MessageRes();
             messageRes.setCreateSuccess("Create category success");
             return new ResponseEntity<>(messageRes, HttpStatus.OK);
         } catch (Exception e) {
@@ -101,13 +100,12 @@ public class ProductController {
     @PostMapping("/category/update")
     public ResponseEntity<Object> update(@RequestBody ProductCategory req) {
         try {
+            MessageRes messageRes = new MessageRes();
             if (productCategoryRepository.findById(req.getId()).orElse(null) == null) {
-                messageRes = new MessageRes();
                 messageRes.dataNotFound("Category not found");
                 return new ResponseEntity<>(messageRes, HttpStatus.OK);
             }
             productCategoryRepository.save(req);
-            messageRes = new MessageRes();
             messageRes.setUpdateSuccess("Update category success");
             return new ResponseEntity<>(messageRes, HttpStatus.OK);
         } catch (Exception e) {
@@ -125,18 +123,16 @@ public class ProductController {
     @PostMapping("/category/delete")
     public ResponseEntity<Object> delete(@RequestBody ProductCategory req) {
         try {
+            MessageRes messageRes = new MessageRes();
             if (productCategoryRepository.findById(req.getId()).orElse(null) == null) {
-                messageRes = new MessageRes();
                 messageRes.dataNotFound("Category not found");
                 return new ResponseEntity<>(messageRes, HttpStatus.OK);
             }
             if (!productRepository.findAllByCategory_Id(req.getId()).isEmpty()) {
-                messageRes = new MessageRes();
                 messageRes.setMessageDeleteCategory("Category already used by product");
                 return new ResponseEntity<>(messageRes, HttpStatus.OK);
             }
             productCategoryRepository.delete(req);
-            messageRes = new MessageRes();
             messageRes.setUpdateSuccess("Delete category success");
             return new ResponseEntity<>(messageRes, HttpStatus.OK);
         } catch (Exception e) {
@@ -145,7 +141,7 @@ public class ProductController {
         }
     }
 
-    @Operation(summary = "List products", description = "Pass status=ALL to include deleted products")
+    @Operation(summary = "List products", description = "Pass status=ALL to include deleted products. Empty status returns ACTIVE products only.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "List returned successfully"),
             @ApiResponse(responseCode = "500", description = "Internal server error")
@@ -153,20 +149,22 @@ public class ProductController {
     @PostMapping("/list")
     public ResponseEntity<Object> getAllProducts(@RequestBody BasePostReq req) {
         try {
-            List<String> stringList = new ArrayList<>();
-            if (req.getStatus().equals("ALL")) {
-                stringList.add(Constants.STATUS_ACTIVE);
-                stringList.add(Constants.STATUS_DELETE);
-                List<Product> list = productRepository.findAllByStatusInOrderByIdDesc(stringList);
-                messageRes = new MessageRes();
-                messageRes.setSuccess(list);
+            String status = req.getStatus();
+            List<String> statusList = new ArrayList<>();
+
+            if ("ALL".equalsIgnoreCase(status)) {
+                statusList.add(Constants.STATUS_ACTIVE);
+                statusList.add(Constants.STATUS_DELETE);
+            } else if (status == null || status.trim().isEmpty()) {
+                statusList.add(Constants.STATUS_ACTIVE);
+            } else {
+                statusList.add(status.trim());
             }
-            if (req.getStatus() == null) {
-                stringList.add(Constants.STATUS_ACTIVE);
-                List<Product> list = productRepository.findAllByStatusInOrderByIdDesc(stringList);
-                messageRes = new MessageRes();
-                messageRes.setSuccess(list);
-            }
+
+            List<Product> list = productRepository.findAllByStatusInOrderByIdDesc(statusList);
+
+            MessageRes messageRes = new MessageRes();
+            messageRes.setSuccess(list);
             return new ResponseEntity<>(messageRes, HttpStatus.OK);
         } catch (Throwable e) {
             log.error("Error internal error get all product by user id {}", e.toString());
@@ -183,7 +181,7 @@ public class ProductController {
     public ResponseEntity<Object> getProductById(@RequestBody BasePostReq req, @PathVariable("id") int id) {
         try {
             Product object = productRepository.findById(id).orElse(null);
-            messageRes = new MessageRes();
+            MessageRes messageRes = new MessageRes();
             messageRes.setSuccess(object);
             return new ResponseEntity<>(messageRes, HttpStatus.OK);
         } catch (Exception e) {
@@ -201,7 +199,7 @@ public class ProductController {
     public ResponseEntity<Object> createProduct(@RequestBody Product req) {
         try {
             productRepository.save(req);
-            messageRes = new MessageRes();
+            MessageRes messageRes = new MessageRes();
             messageRes.setCreateSuccess("Create product success");
             return new ResponseEntity<>(messageRes, HttpStatus.OK);
         } catch (Exception e) {
@@ -219,7 +217,7 @@ public class ProductController {
     public ResponseEntity<Object> updateProduct(@RequestBody Product req) {
         try {
             productRepository.save(req);
-            messageRes = new MessageRes();
+            MessageRes messageRes = new MessageRes();
             messageRes.setUpdateSuccess("Update product success");
             return new ResponseEntity<>(messageRes, HttpStatus.OK);
         } catch (Exception e) {
@@ -237,7 +235,7 @@ public class ProductController {
     public ResponseEntity<Object> delete(@RequestBody Product req) {
         try {
             productRepository.delete(req);
-            messageRes = new MessageRes();
+            MessageRes messageRes = new MessageRes();
             messageRes.setUpdateSuccess("Delete product success");
             return new ResponseEntity<>(messageRes, HttpStatus.OK);
         } catch (Exception e) {
